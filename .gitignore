@@ -1,0 +1,9 @@
+# Hasil build GitHub Pages (dibuat ulang oleh workflow)
+_site/
+node_modules/
+
+# Kredensial clasp lokal: JANGAN di-commit
+.clasprc.json
+
+# Pengaturan lokal Claude Code
+.claude/

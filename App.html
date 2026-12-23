@@ -1,0 +1,1508 @@
+<script>
+// ============================================
+// STATE & CONSTANTS
+// ============================================
+const STATE = {
+  user: null,
+  token: localStorage.getItem('faza_token') || null,
+  data: null,
+  view: 'beranda',
+  loading: false
+};
+
+const LOGO_SVG = `<svg viewBox="0 0 511 600" xmlns="${'http:' + '//www.w3.org/2000/svg'}"><g transform="translate(0,600) scale(0.1,-0.1)" fill="currentColor"><path d="M3032 5862 c-112 -128 -182 -244 -232 -385 -45 -130 -54 -191 -54 -347 0 -134 2 -150 27 -214 32 -80 57 -124 107 -184 34 -42 129 -122 144 -122 4 0 4 46 1 103 -8 123 6 273 39 405 25 100 44 158 50 151 2 -2 6 -103 10 -224 6 -215 22 -444 31 -453 8 -9 117 92 166 151 92 114 140 240 147 390 12 273 -86 529 -288 750 -28 31 -58 57 -65 57 -8 0 -45 -35 -83 -78z M1664 5027 c-6 -18 19 -214 37 -282 131 -501 422 -748 912 -772 101 -5 117 -4 117 10 0 20 -121 203 -201 302 -35 44 -109 126 -165 182 -56 57 -98 103 -95 103 18 0 215 -130 281 -185 88 -74 198 -186 263 -268 30 -38 48 -53 53 -45 4 7 10 60 12 118 16 395 -215 666 -668 783 -167 44 -248 56 -412 64 -112 5 -128 4 -134 -10z M4440 4769 c-472 -54 -764 -149 -999 -324 -156 -116 -293 -284 -376 -460 -42 -88 -49 -116 -90 -354 -48 -283 -173 -530 -365 -721 -321 -322 -744 -428 -1265 -319 -134 28 -434 121 -532 165 -17 8 -34 14 -38 14 -23 0 -307 153 -380 205 -119 85 -200 149 -261 207 -39 38 -74 68 -76 68 -13 0 77 -223 122 -303 136 -238 178 -276 747 -662 410 -279 482 -339 582 -485 175 -256 224 -465 190 -816 -22 -232 -124 -560 -270 -873 -27 -57 -49 -106 -49 -108 0 -2 35 20 77 48 341 228 647 520 870 829 186 257 379 648 499 1005 28 86 103 362 118 436 2 13 23 119 46 234 142 727 205 915 379 1135 94 118 268 280 382 356 97 64 256 153 272 154 5 0 -25 -26 -65 -59 -142 -113 -295 -286 -422 -476 -55 -82 -186 -342 -186 -369 0 -18 8 -19 173 -13 149 5 188 9 292 36 217 57 383 156 538 321 94 99 158 190 213 300 70 139 144 352 173 500 19 91 38 321 28 327 -15 9 -248 11 -327 2z M1761 3724 c-134 -36 -255 -137 -313 -261 -65 -139 -46 -317 46 -439 79 -105 181 -168 310 -190 218 -38 434 61 529 244 41 79 51 123 49 217 -3 93 -23 160 -73 234 -91 136 -243 212 -422 210 -40 0 -96 -7 -126 -15z M5024 3643 c-36 -56 -212 -227 -310 -304 -200 -155 -365 -242 -619 -326 -311 -104 -507 -156 -714 -192 -62 -10 -116 -23 -120 -28 -6 -6 -19 -54 -37 -138 -5 -24 -79 -324 -120 -490 -25 -99 -52 -205 -59 -235 -56 -225 -164 -497 -296 -741 -32 -61 -59 -115 -59 -121 0 -26 140 -219 276 -383 187 -224 467 -471 704 -620 l43 -27 -21 33 c-164 270 -292 605 -344 904 -50 289 -48 512 8 730 67 259 339 546 816 859 236 156 312 214 440 335 209 199 328 385 403 632 14 46 30 96 34 112 12 35 -2 35 -25 0z"/></g></svg>`;
+
+const ICONS = {
+  home: '⌂', wallet: '◈', calendar: '◉', package: '▣', users: '◐',
+  settings: '✱', login: '→', logout: '←', plus: '+', edit: '✎',
+  trash: '×', close: '×', upload: '↑', media: '◧', info: 'ⓘ',
+  arrowDown: '↓', arrowUp: '↑', save: '✓', back: '←'
+};
+
+const _svg = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+const SVG_ICONS = {
+  wallet: _svg('<path d="M20 7H5a2 2 0 0 1 0-4h13v4"/><path d="M3 5v14a2 2 0 0 0 2 2h15V7"/><circle cx="16.5" cy="14" r="1.2" fill="currentColor"/>'),
+  chart: _svg('<path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/>'),
+  trendUp: _svg('<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'),
+  trendDown: _svg('<path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/>'),
+  calendar: _svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  user: _svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  users: _svg('<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/>'),
+  info: _svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.8" fill="currentColor"/>'),
+  package: _svg('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
+  settings: _svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')
+};
+
+const _leaf = (x, y, rot, sc) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})"><path d="M0 0C-45-36-27-102 0-120C27-102 45-36 0 0Z" fill="rgba(255,255,255,0.13)"/><path d="M0-6V-112M0-40L-16-58M0-40L16-58M0-75L-12-90M0-75L12-90" stroke="rgba(255,255,255,0.18)" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+const _branch = (cls) => `<svg class="hero-leaves ${cls}" viewBox="0 0 300 400"><path d="M30 400C60 320 90 250 120 190C140 150 150 110 150 70" stroke="rgba(255,255,255,0.16)" stroke-width="6" fill="none" stroke-linecap="round"/>${_leaf(150, 72, 10, 0.9)}${_leaf(122, 188, -42, 1.1)}${_leaf(126, 182, 46, 1.0)}${_leaf(76, 292, -56, 1.2)}${_leaf(86, 282, 52, 0.9)}</svg>`;
+const HERO_DECOR = `<div class="hero-decor" aria-hidden="true">${_branch('left')}${_branch('right')}<svg class="hero-waves" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 120C360 40 720 200 1080 110S1440 60 1440 60V200H0Z" fill="rgba(255,255,255,0.08)"/><path d="M0 160C400 90 800 210 1440 120V200H0Z" fill="rgba(120,30,0,0.12)"/><path d="M0 100C380 30 760 180 1440 70" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" fill="none"/></svg></div>`;
+
+function renderStatCards(d) {
+  return `
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">${SVG_ICONS.wallet}</div>
+        <div class="stat-text">
+          <div class="stat-label">Saldo Saat Ini</div>
+          <div class="stat-value">${fmtRupiah(d.saldo)}</div>
+        </div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">${SVG_ICONS.trendUp}</div>
+        <div class="stat-text">
+          <div class="stat-label">Total Pemasukan</div>
+          <div class="stat-value">${fmtRupiah(d.totalPemasukan)}</div>
+        </div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon">${SVG_ICONS.trendDown}</div>
+        <div class="stat-text">
+          <div class="stat-label">Total Pengeluaran</div>
+          <div class="stat-value">${fmtRupiah(d.totalPengeluaran)}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============================================
+// HELPERS
+// ============================================
+function $(id) { return document.getElementById(id); }
+
+function fmtRupiah(n) {
+  return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+}
+
+function fmtTanggal(s) {
+  if (!s) return '-';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function fmtTanggalShort(s) {
+  if (!s) return '-';
+  const d = new Date(s);
+  if (isNaN(d)) return s;
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function escapeHtml(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function toast(message, type = '') {
+  const t = document.createElement('div');
+  t.className = 'toast' + (type ? ' ' + type : '');
+  t.textContent = message;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+// Keep one overlay mounted so nested requests cannot dismiss each other's loader.
+let loadingDepth = 0;
+function setLoading(on, message) {
+  loadingDepth = Math.max(0, loadingDepth + (on ? 1 : -1));
+  STATE.loading = loadingDepth > 0;
+  const el = $('loadingOverlay');
+  if (!el) return;
+  if (on && loadingDepth === 1) {
+    $('loadingMessage').textContent = message || 'Sedang memproses, mohon tunggu…';
+  }
+  el.classList.toggle('is-hidden', !STATE.loading);
+  el.classList.toggle('is-initial', STATE.loading && !STATE.data);
+  el.setAttribute('aria-hidden', String(!STATE.loading));
+  $('app').setAttribute('aria-busy', String(STATE.loading));
+}
+
+// Panggil fungsi server. Dua jalur dengan argumen dan hasil yang sama:
+// GitHub Pages (FF_CONFIG diisi tools/build-pages.js) lewat fetch ke API,
+// link Apps Script lama lewat google.script.run.
+async function call(fnName, ...args) {
+  const apiUrl = window.FF_CONFIG && window.FF_CONFIG.apiUrl;
+  const res = apiUrl ? await callFetch(apiUrl, fnName, args) : await callGas(fnName, args);
+  if (res && res.success === false) {
+    const err = new Error(res.error || 'Unknown error');
+    // Tanpa code = penolakan dari fungsi itu sendiri, bukan gangguan server
+    err.ditolak = !res.code;
+    throw err;
+  }
+  return res;
+}
+
+function callGas(fnName, args) {
+  return new Promise((resolve, reject) => {
+    google.script.run
+      .withSuccessHandler(resolve)
+      .withFailureHandler(reject)
+      [fnName](...args);
+  });
+}
+
+async function callFetch(url, fnName, args) {
+  const ctrl = new AbortController();
+  // Unggah video bisa lama; batas eksekusi Apps Script sendiri 6 menit
+  const timer = setTimeout(() => ctrl.abort(), fnName === 'apiUploadMedia' ? 360000 : 120000);
+  let text;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      // text/plain: tanpa preflight CORS, karena Apps Script tidak melayani OPTIONS
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: fnName, args: args }),
+      credentials: 'omit',
+      cache: 'no-store',
+      signal: ctrl.signal
+    });
+    text = await resp.text();
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Server terlalu lama merespons. Coba lagi.');
+    if (navigator.onLine === false) throw new Error('Tidak ada koneksi internet.');
+    throw new Error('Gagal menghubungi server. Periksa koneksi internet lalu coba lagi.');
+  } finally {
+    clearTimeout(timer);
+  }
+  try {
+    return JSON.parse(text);
+  } catch (err) {
+    // Biasanya halaman error/izin Google: deployment bukan Anyone atau URL salah
+    throw new Error('Server tidak dapat diakses. Coba lagi sebentar lagi.');
+  }
+}
+
+// Compress image to target size (~800KB) and convert to base64.
+// Videos are returned as-is.
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    // Videos: no compression, just convert
+    if (!file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(',')[1];
+        resolve({ base64: base64, mimeType: file.type, name: file.name });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+      return;
+    }
+
+    // Images: compress with canvas
+    const img = new Image();
+    img.onload = () => {
+      try {
+        // Resize: max 1600px on longest side
+        const MAX_DIM = 1600;
+        let w = img.width, h = img.height;
+        if (w > MAX_DIM || h > MAX_DIM) {
+          if (w >= h) { h = Math.round(h * MAX_DIM / w); w = MAX_DIM; }
+          else { w = Math.round(w * MAX_DIM / h); h = MAX_DIM; }
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        // Iteratively reduce quality to fit under TARGET_BYTES
+        const TARGET_BYTES = 800 * 1024; // 800 KB
+        let quality = 0.92;
+        let dataUrl = canvas.toDataURL('image/jpeg', quality);
+        // base64 length * 0.75 ≈ bytes
+        while (dataUrl.length * 0.75 > TARGET_BYTES && quality > 0.4) {
+          quality -= 0.1;
+          dataUrl = canvas.toDataURL('image/jpeg', quality);
+        }
+        // If still too big, downscale and try again
+        if (dataUrl.length * 0.75 > TARGET_BYTES) {
+          const canvas2 = document.createElement('canvas');
+          canvas2.width = Math.round(w * 0.75);
+          canvas2.height = Math.round(h * 0.75);
+          canvas2.getContext('2d').drawImage(img, 0, 0, canvas2.width, canvas2.height);
+          dataUrl = canvas2.toDataURL('image/jpeg', 0.75);
+        }
+
+        const base64 = dataUrl.split(',')[1];
+        // Rename .png/.heic etc to .jpg since we converted to JPEG
+        const baseName = file.name.replace(/\.[^.]+$/, '');
+        resolve({ base64: base64, mimeType: 'image/jpeg', name: baseName + '.jpg' });
+      } catch (e) {
+        reject(e);
+      }
+    };
+    img.onerror = () => reject(new Error('Gagal membaca gambar'));
+    const reader = new FileReader();
+    reader.onload = () => { img.src = reader.result; };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ============================================
+// AUTH
+// ============================================
+async function login(username, password) {
+  setLoading(true, 'Menghubungkan ke akun Anda…');
+  try {
+    const res = await call('apiLogin', username, password);
+    STATE.token = res.data.token;
+    STATE.user = res.data.user;
+    localStorage.setItem('faza_token', STATE.token);
+    toast('Selamat datang, ' + STATE.user.nama, 'success');
+    closeModal();
+    await loadData();
+    STATE.view = 'beranda';
+    render();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function checkSession() {
+  if (!STATE.token) return;
+  try {
+    const res = await call('apiVerifySession', STATE.token);
+    STATE.user = res.data.user;
+  } catch (err) {
+    STATE.user = null;
+    // Jaringan putus: simpan token supaya sesi pulih saat halaman dimuat ulang
+    if (!err.ditolak) return;
+    STATE.token = null;
+    localStorage.removeItem('faza_token');
+  }
+}
+
+function logout() {
+  if (!confirm('Yakin ingin keluar?')) return;
+  STATE.token = null;
+  STATE.user = null;
+  localStorage.removeItem('faza_token');
+  STATE.view = 'beranda';
+  loadData().then(render);
+  toast('Anda telah keluar');
+}
+
+// ============================================
+// DATA LOADING
+// ============================================
+async function loadData() {
+  setLoading(true);
+  try {
+    let res;
+    if (STATE.user) {
+      res = await call('apiGetUserData', STATE.token);
+    } else {
+      res = await call('apiGetPublicData');
+    }
+    STATE.data = res.data;
+  } catch (err) {
+    toast('Gagal memuat data: ' + err.message, 'error');
+    STATE.data = {
+      kegiatan: [], saldo: 0, totalPemasukan: 0, totalPengeluaran: 0,
+      pemasukan: [], pengeluaran: [], pengaturan: {},
+      kategori: [], sumbangan: [], penyaluran: [], stok: []
+    };
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ============================================
+// RENDER ROOT
+// ============================================
+function render() {
+  const root = $('app');
+  root.innerHTML = renderHeader() + renderContent() + renderFooter();
+  attachEvents();
+}
+
+function renderFooter() {
+  const s = (STATE.data && STATE.data.pengaturan) || {};
+  return `
+    <div class="footer">
+      <div class="footer-brand">${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</div>
+      <div>${escapeHtml(s.motto || 'Peduli · Berbagi · Berdampak')}</div>
+      <div style="margin-top:10px;opacity:0.6;font-size:11px;">© ${new Date().getFullYear()} Faza Foundation</div>
+    </div>
+  `;
+}
+
+function renderHeader() {
+  const s = (STATE.data && STATE.data.pengaturan) || {};
+  const publicTabs = ['beranda', 'kegiatan', 'keuangan', 'tentang'];
+  const userTabs = ['beranda', 'kegiatan', 'keuangan', 'barang'];
+  const adminTabs = ['beranda', 'kegiatan', 'keuangan', 'barang', 'pengguna', 'pengaturan'];
+
+  let tabs;
+  if (!STATE.user) tabs = publicTabs;
+  else if (STATE.user.role === 'admin') tabs = adminTabs;
+  else tabs = userTabs;
+
+  const tabLabels = {
+    beranda: 'Beranda',
+    kegiatan: 'Kegiatan',
+    keuangan: 'Keuangan',
+    tentang: 'Tentang Kami',
+    barang: 'Barang',
+    pengguna: 'Pengguna',
+    pengaturan: 'Pengaturan'
+  };
+
+  return `
+    <div class="header">
+      <div class="header-brand" onclick="navTo('beranda')">
+        <div class="header-logo" style="color:white">${LOGO_SVG}</div>
+        <div>
+          <div class="header-title">${escapeHtml(s.nama_yayasan || 'FAZA FOUNDATION').toUpperCase()}</div>
+          <div class="header-tagline">${escapeHtml(s.motto || 'Peduli · Berbagi · Berdampak')}</div>
+        </div>
+      </div>
+      <div class="header-nav">
+        ${tabs.map(t => `<button class="nav-btn ${STATE.view === t ? 'active' : ''}" onclick="navTo('${t}')">${tabLabels[t]}</button>`).join('')}
+      </div>
+      <div class="header-user">
+        ${STATE.user
+          ? `<span class="user-chip">${escapeHtml(STATE.user.nama)} · ${STATE.user.role === 'admin' ? 'Admin' : 'User'}</span>
+             <button class="btn-logout" onclick="logout()">Keluar</button>`
+          : `<button class="btn-login" onclick="showLoginModal()">${SVG_ICONS.user}Masuk</button>`}
+      </div>
+    </div>
+  `;
+}
+
+const PAGE_HEROES = {
+  kegiatan: ['Kegiatan', 'Jejak Kebaikan Kami'],
+  keuangan: ['Keuangan', 'Transparan · Amanah · Akuntabel'],
+  tentang: ['Tentang Kami', null],
+  barang: ['Barang', 'Stok & Mutasi Barang'],
+  pengguna: ['Pengguna', 'Manajemen Akun'],
+  pengaturan: ['Pengaturan', 'Profil & Konten Yayasan']
+};
+
+function renderHero() {
+  const s = (STATE.data && STATE.data.pengaturan) || {};
+  const motto = s.motto || 'Peduli · Berbagi · Berdampak';
+  const page = PAGE_HEROES[STATE.view];
+  if (!page) {
+    return `
+      <div class="hero">
+        ${HERO_DECOR}
+        <div class="hero-logo" style="color:white">${LOGO_SVG}</div>
+        <div class="hero-title">${escapeHtml((s.nama_yayasan || 'FAZA FOUNDATION').toUpperCase())}</div>
+        <div class="hero-tagline">${escapeHtml(motto)}</div>
+      </div>`;
+  }
+  return `
+    <div class="hero compact">
+      ${HERO_DECOR}
+      <div class="hero-title">${escapeHtml(page[0])}</div>
+      <div class="hero-tagline">${escapeHtml(page[1] || motto)}</div>
+    </div>`;
+}
+
+function renderContent() {
+  if (!STATE.data) return '<div class="container"><div class="empty">Memuat data...</div></div>';
+
+  let body;
+  switch (STATE.view) {
+    case 'beranda': body = renderBeranda(); break;
+    case 'kegiatan': body = renderKegiatan(); break;
+    case 'keuangan': body = renderKeuangan(); break;
+    case 'tentang': body = renderTentang(); break;
+    case 'barang': body = STATE.user ? renderBarang() : renderRequireLogin(); break;
+    case 'pengguna': body = STATE.user && STATE.user.role === 'admin' ? renderPengguna() : renderRequireLogin(); break;
+    case 'pengaturan': body = STATE.user && STATE.user.role === 'admin' ? renderPengaturan() : renderRequireLogin(); break;
+    default: body = renderBeranda();
+  }
+  return renderHero() + `<div class="page-body">${body}</div>`;
+}
+
+function renderRequireLogin() {
+  return `<div class="container"><div class="empty"><div class="empty-icon">🔒</div><div class="empty-text">Anda perlu masuk untuk mengakses halaman ini.</div></div></div>`;
+}
+
+// ============================================
+// VIEW: BERANDA
+// ============================================
+function renderBeranda() {
+  const d = STATE.data;
+
+  return `
+    <div class="container">
+
+      <div class="section-title">
+        <span class="section-title-icon">${SVG_ICONS.chart}</span>
+        Ringkasan Keuangan
+      </div>
+      ${renderStatCards(d)}
+
+      <div class="section-title">
+        <span class="section-title-icon">${SVG_ICONS.calendar}</span>
+        Kegiatan Terbaru
+      </div>
+      ${d.kegiatan.length === 0 ? `
+        <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Belum ada kegiatan.</div></div>
+      ` : `
+        <div class="cards-grid">
+          ${d.kegiatan.slice(0, 6).map(k => renderActivityCard(k)).join('')}
+        </div>
+      `}
+
+      <div class="section-title">
+        <span class="section-title-icon">${SVG_ICONS.wallet}</span>
+        Transaksi Terkini
+      </div>
+      ${renderTransaksiList([...d.pemasukan.slice(0, 4).map(p => ({...p, _jenis: 'in'})), ...d.pengeluaran.slice(0, 4).map(p => ({...p, _jenis: 'out'}))]
+        .sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).slice(0, 6), false)}
+
+    </div>
+  `;
+}
+
+function renderActivityCard(k) {
+  const firstMedia = (k.media || []).find(m => m.tipe === 'foto');
+  const isAdmin = STATE.user && STATE.user.role === 'admin';
+  const isUser = !!STATE.user;
+  const isExpanded = STATE._expandedKegiatan === k.id;
+  const desc = k.deskripsi || '';
+  const isLong = desc.length > 180;
+
+  return `
+    <div class="activity-card ${isExpanded ? 'expanded' : ''}" id="kegcard-${k.id}">
+      <div class="activity-thumb" onclick="toggleKegiatan('${k.id}')">
+        ${firstMedia
+          ? `<img src="${'https:' + '//drive.google.com/thumbnail?id='}${firstMedia.drive_file_id}&sz=w1200" onerror="loadMediaFallback(this,'${firstMedia.drive_file_id}')" alt="" />`
+          : ICONS.calendar}
+        ${k.media && k.media.length > 0 ? `<div class="activity-thumb-badge">${k.media.length} media</div>` : ''}
+      </div>
+      <div class="activity-body">
+        <div class="activity-meta-row">
+          <div class="activity-date">${fmtTanggal(k.tanggal)}</div>
+          ${isAdmin ? `
+            <div class="activity-actions">
+              <button class="icon-btn" onclick="event.stopPropagation();showKegiatanForm('${k.id}')" title="Edit">✎</button>
+              <button class="icon-btn danger" onclick="event.stopPropagation();deleteKegiatan('${k.id}')" title="Hapus">×</button>
+            </div>
+          ` : ''}
+        </div>
+        <div class="activity-title">${escapeHtml(k.judul)}</div>
+        ${k.lokasi ? `<div class="activity-loc">📍 ${escapeHtml(k.lokasi)}</div>` : ''}
+        <div class="activity-desc ${isExpanded ? 'full' : ''}">${escapeHtml(desc)}</div>
+        ${isLong || (k.media && k.media.length > 0) || isUser ? `
+          <div class="activity-foot">
+            ${isLong ? `
+              <button class="link-btn" onclick="toggleKegiatan('${k.id}')">
+                ${isExpanded ? '↑ Tampilkan ringkas' : '↓ Baca selengkapnya'}
+              </button>
+            ` : '<span></span>'}
+            ${k.media && k.media.length > 0 ? `
+              <button class="link-btn" onclick="showMediaGallery('${k.id}')">
+                ${ICONS.media} Lihat ${k.media.length} media
+              </button>
+            ` : ''}
+            ${isUser && !(k.media && k.media.length > 0) ? `
+              <button class="link-btn" onclick="showMediaGallery('${k.id}')">
+                ${ICONS.upload} Upload Media
+              </button>
+            ` : ''}
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function toggleKegiatan(id) {
+  STATE._expandedKegiatan = STATE._expandedKegiatan === id ? null : id;
+  render();
+  // Scroll to card if just expanded
+  if (STATE._expandedKegiatan === id) {
+    setTimeout(() => {
+      const el = document.getElementById('kegcard-' + id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 50);
+  }
+}
+
+function showMediaGallery(id) {
+  const k = STATE.data.kegiatan.find(x => x.id === id);
+  if (!k) return;
+  showKegiatanDetail(id);
+}
+
+// Fallback: when Drive thumbnail URL fails (file not public), fetch via API and set as data URL
+async function loadMediaFallback(imgEl, fileId) {
+  // Prevent infinite onerror loop
+  imgEl.onerror = null;
+  try {
+    const res = await call('apiGetMedia', fileId);
+    imgEl.src = 'data:' + res.data.mimeType + ';base64,' + res.data.base64;
+  } catch (err) {
+    imgEl.style.display = 'none';
+  }
+}
+
+function renderTransaksiList(items, showActions) {
+  if (items.length === 0) return `<div class="empty"><div class="empty-text">Belum ada transaksi.</div></div>`;
+  return `
+    <div class="list-card">
+      ${items.map(it => `
+        <div class="list-row">
+          <div class="list-row-left">
+            <div class="list-icon ${it._jenis === 'in' ? 'in' : 'out'}">${it._jenis === 'in' ? ICONS.arrowDown : ICONS.arrowUp}</div>
+            <div class="list-info">
+              <div class="list-info-title">${escapeHtml(it._jenis === 'in' ? (it.sumber || '-') : (it.kategori || '-'))}${it.keterangan ? ' — ' + escapeHtml(it.keterangan) : ''}</div>
+              <div class="list-info-meta">${fmtTanggalShort(it.tanggal)}</div>
+            </div>
+          </div>
+          <span class="list-amount ${it._jenis === 'in' ? 'in' : 'out'}">${it._jenis === 'in' ? '+' : '−'} ${fmtRupiah(it.jumlah)}</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ============================================
+// VIEW: KEGIATAN
+// ============================================
+function renderKegiatan() {
+  const d = STATE.data;
+  return `
+    <div class="container">
+      <div class="action-bar">
+        <div class="section-title" style="margin:0;">
+          <span class="section-title-icon">${SVG_ICONS.calendar}</span>
+          Semua Kegiatan
+        </div>
+        ${STATE.user ? `<button class="btn" onclick="showKegiatanForm()">+ Kegiatan Baru</button>` : ''}
+      </div>
+      ${d.kegiatan.length === 0 ? `
+        <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Belum ada kegiatan.</div></div>
+      ` : `
+        <div class="cards-grid">
+          ${d.kegiatan.map(k => renderActivityCard(k)).join('')}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+async function showKegiatanDetail(id) {
+  const k = STATE.data.kegiatan.find(x => x.id === id);
+  if (!k) return;
+  const isAdmin = STATE.user && STATE.user.role === 'admin';
+  const isUser = !!STATE.user;
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">Media: ${escapeHtml(k.judul)}</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:12px;color:var(--orange);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:14px;">${fmtTanggal(k.tanggal)}</div>
+
+      ${k.media && k.media.length > 0 ? `
+        <div class="media-grid">
+          ${k.media.map(m => `
+            <div class="media-item" onclick="window.open('${'https:' + '//drive.google.com/file/d/'}${m.drive_file_id}/view','_blank')">
+              ${m.tipe === 'video'
+                ? `<div style="display:flex;align-items:center;justify-content:center;height:100%;background:var(--text);color:white;font-size:30px;">▶</div>`
+                : `<img src="${'https:' + '//drive.google.com/thumbnail?id='}${m.drive_file_id}&sz=w300" onerror="loadMediaFallback(this,'${m.drive_file_id}')" alt="" />`}
+              ${isAdmin ? `<button class="media-remove" onclick="event.stopPropagation();deleteMedia('${m.id}','${k.id}')">×</button>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      ` : `
+        <div class="empty" style="padding:32px 20px;"><div class="empty-icon">📷</div><div class="empty-text">Belum ada media. ${isUser ? 'Klik tombol di bawah untuk upload.' : ''}</div></div>
+      `}
+
+      ${isUser ? `
+        <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border);">
+          <label class="btn btn-secondary" style="cursor:pointer;">
+            <input type="file" accept="${'image/' + '*,video/' + '*'}" multiple onchange="uploadMedia(event,'${k.id}')" style="display:none;" />
+            ${ICONS.upload} Upload Media
+          </label>
+          <span style="font-size:11px;color:var(--text-muted);margin-left:10px;">Foto akan otomatis dikompres ke max 800 KB</span>
+        </div>
+      ` : ''}
+    </div>
+  `);
+}
+
+function showKegiatanForm(id) {
+  const k = id ? STATE.data.kegiatan.find(x => x.id === id) : null;
+  const isEdit = !!k;
+  const today = new Date().toISOString().split('T')[0];
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">${isEdit ? 'Edit' : 'Kegiatan Baru'}</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <form id="kegiatanForm" onsubmit="submitKegiatan(event, ${isEdit ? `'${k.id}'` : 'null'})">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Judul *</label>
+          <input class="form-input" name="judul" required value="${escapeHtml(k ? k.judul : '')}" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tanggal *</label>
+            <input class="form-input" type="date" name="tanggal" required value="${k ? k.tanggal : today}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Lokasi</label>
+            <input class="form-input" name="lokasi" value="${escapeHtml(k ? (k.lokasi || '') : '')}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deskripsi</label>
+          <textarea class="form-textarea" name="deskripsi">${escapeHtml(k ? (k.deskripsi || '') : '')}</textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-sm">Simpan</button>
+      </div>
+    </form>
+  `);
+}
+
+async function submitKegiatan(e, id) {
+  e.preventDefault();
+  const form = e.target;
+  const payload = {
+    judul: form.judul.value.trim(),
+    tanggal: form.tanggal.value,
+    lokasi: form.lokasi.value.trim(),
+    deskripsi: form.deskripsi.value.trim()
+  };
+  setLoading(true);
+  try {
+    if (id) {
+      payload.id = id;
+      await call('apiUpdateKegiatan', STATE.token, payload);
+      toast('Kegiatan diperbarui', 'success');
+    } else {
+      await call('apiCreateKegiatan', STATE.token, payload);
+      toast('Kegiatan ditambahkan', 'success');
+    }
+    closeModal();
+    await loadData();
+    render();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function deleteKegiatan(id) {
+  if (!confirm('Hapus kegiatan ini beserta semua media-nya? Folder Drive akan dipindah ke trash.')) return;
+  setLoading(true);
+  try {
+    await call('apiDeleteKegiatan', STATE.token, id);
+    toast('Kegiatan dihapus', 'success');
+    closeModal();
+    await loadData();
+    render();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function uploadMedia(event, kegiatanId) {
+  const files = Array.from(event.target.files || []);
+  if (files.length === 0) return;
+  setLoading(true);
+  try {
+    for (const file of files) {
+      if (file.size > 50 * 1024 * 1024) {
+        toast('File ' + file.name + ' terlalu besar (>50MB), dilewati', 'error');
+        continue;
+      }
+      const compressed = await fileToBase64(file);
+      await call('apiUploadMedia', STATE.token, {
+        kegiatan_id: kegiatanId,
+        base64: compressed.base64,
+        mimeType: compressed.mimeType,
+        nama_file: compressed.name
+      });
+    }
+    toast(files.length + ' file berhasil diupload', 'success');
+    await loadData();
+    showKegiatanDetail(kegiatanId);
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function deleteMedia(mediaId, kegiatanId) {
+  if (!confirm('Hapus media ini?')) return;
+  setLoading(true);
+  try {
+    await call('apiDeleteMedia', STATE.token, mediaId);
+    toast('Media dihapus', 'success');
+    await loadData();
+    showKegiatanDetail(kegiatanId);
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ============================================
+// VIEW: KEUANGAN
+// ============================================
+function renderKeuangan() {
+  const d = STATE.data;
+  const isAdmin = STATE.user && STATE.user.role === 'admin';
+  const isUser = !!STATE.user;
+  const tab = STATE._keuTab || 'pemasukan';
+
+  return `
+    <div class="container">
+      ${renderStatCards(d)}
+
+      <div class="tabs" style="margin-top:28px;">
+        <button class="tab ${tab === 'pemasukan' ? 'active' : ''}" onclick="setKeuTab('pemasukan')">Pemasukan (${d.pemasukan.length})</button>
+        <button class="tab ${tab === 'pengeluaran' ? 'active' : ''}" onclick="setKeuTab('pengeluaran')">Pengeluaran (${d.pengeluaran.length})</button>
+      </div>
+
+      ${isUser ? `
+        <div class="action-bar" style="margin-bottom:16px;">
+          <div></div>
+          <button class="btn" onclick="showTransaksiForm('${tab}')">+ ${tab === 'pemasukan' ? 'Pemasukan' : 'Pengeluaran'} Baru</button>
+        </div>
+      ` : ''}
+
+      ${(() => {
+        const items = (tab === 'pemasukan' ? d.pemasukan : d.pengeluaran);
+        if (items.length === 0) return `<div class="empty"><div class="empty-text">Belum ada data.</div></div>`;
+        return `
+          <div class="list-card">
+            ${items.map(it => `
+              <div class="list-row">
+                <div class="list-row-left">
+                  <div class="list-icon ${tab === 'pemasukan' ? 'in' : 'out'}">${tab === 'pemasukan' ? ICONS.arrowDown : ICONS.arrowUp}</div>
+                  <div class="list-info">
+                    <div class="list-info-title">${escapeHtml(tab === 'pemasukan' ? (it.sumber || '-') : (it.kategori || '-'))}</div>
+                    <div class="list-info-meta">${fmtTanggalShort(it.tanggal)}${it.keterangan ? ' · ' + escapeHtml(it.keterangan) : ''}</div>
+                  </div>
+                </div>
+                <span class="list-amount ${tab === 'pemasukan' ? 'in' : 'out'}">${tab === 'pemasukan' ? '+' : '−'} ${fmtRupiah(it.jumlah)}</span>
+                ${isAdmin ? `
+                  <div class="list-actions">
+                    <button class="icon-btn" onclick="showTransaksiForm('${tab}','${it.id}')" title="Edit">✎</button>
+                    <button class="icon-btn danger" onclick="deleteTransaksi('${tab}','${it.id}')" title="Hapus">×</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        `;
+      })()}
+    </div>
+  `;
+}
+
+function setKeuTab(t) {
+  STATE._keuTab = t;
+  render();
+}
+
+function showTransaksiForm(jenis, id) {
+  const items = jenis === 'pemasukan' ? STATE.data.pemasukan : STATE.data.pengeluaran;
+  const it = id ? items.find(x => x.id === id) : null;
+  const isEdit = !!it;
+  const today = new Date().toISOString().split('T')[0];
+  const label = jenis === 'pemasukan' ? 'Sumber' : 'Kategori';
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">${isEdit ? 'Edit' : 'Tambah'} ${jenis === 'pemasukan' ? 'Pemasukan' : 'Pengeluaran'}</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <form onsubmit="submitTransaksi(event,'${jenis}',${isEdit ? `'${it.id}'` : 'null'})">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tanggal *</label>
+            <input class="form-input" type="date" name="tanggal" required value="${it ? it.tanggal : today}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jumlah (Rp) *</label>
+            <input class="form-input" type="number" name="jumlah" required min="0" step="any" value="${it ? it.jumlah : ''}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">${label}</label>
+          <input class="form-input" name="${jenis === 'pemasukan' ? 'sumber' : 'kategori'}" value="${escapeHtml(it ? (jenis === 'pemasukan' ? it.sumber : it.kategori) : '')}" placeholder="${jenis === 'pemasukan' ? 'Mis: Donasi tunai, Hamba Allah' : 'Mis: Operasional, Bantuan sosial'}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Keterangan</label>
+          <textarea class="form-textarea" name="keterangan">${escapeHtml(it ? (it.keterangan || '') : '')}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Terkait Kegiatan (opsional)</label>
+          <select class="form-select" name="kegiatan_id">
+            <option value="">-- Tidak terkait --</option>
+            ${STATE.data.kegiatan.map(k => `<option value="${k.id}" ${it && it.kegiatan_id === k.id ? 'selected' : ''}>${escapeHtml(k.judul)} (${fmtTanggalShort(k.tanggal)})</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-sm">Simpan</button>
+      </div>
+    </form>
+  `);
+}
+
+async function submitTransaksi(e, jenis, id) {
+  e.preventDefault();
+  const form = e.target;
+  const payload = {
+    tanggal: form.tanggal.value,
+    jumlah: form.jumlah.value,
+    keterangan: form.keterangan.value.trim(),
+    kegiatan_id: form.kegiatan_id.value
+  };
+  if (jenis === 'pemasukan') payload.sumber = form.sumber.value.trim();
+  else payload.kategori = form.kategori.value.trim();
+
+  setLoading(true);
+  try {
+    if (id) {
+      payload.id = id;
+      await call('apiUpdateTransaksi', STATE.token, jenis, payload);
+    } else {
+      await call('apiCreateTransaksi', STATE.token, jenis, payload);
+    }
+    toast('Transaksi disimpan', 'success');
+    closeModal();
+    await loadData();
+    render();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function deleteTransaksi(jenis, id) {
+  if (!confirm('Hapus transaksi ini?')) return;
+  setLoading(true);
+  try {
+    await call('apiDeleteTransaksi', STATE.token, jenis, id);
+    toast('Transaksi dihapus', 'success');
+    await loadData();
+    render();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+// ============================================
+// VIEW: BARANG
+// ============================================
+function renderBarang() {
+  const d = STATE.data;
+  const isAdmin = STATE.user.role === 'admin';
+  const tab = STATE._brgTab || 'stok';
+
+  return `
+    <div class="container">
+      <div class="section-title" style="margin-bottom:8px;">
+        <span class="section-title-icon">${SVG_ICONS.package}</span>
+        Manajemen Barang
+      </div>
+
+      <div class="tabs">
+        <button class="tab ${tab === 'stok' ? 'active' : ''}" onclick="setBrgTab('stok')">Stok</button>
+        <button class="tab ${tab === 'sumbangan' ? 'active' : ''}" onclick="setBrgTab('sumbangan')">Sumbangan Masuk (${d.sumbangan.length})</button>
+        <button class="tab ${tab === 'penyaluran' ? 'active' : ''}" onclick="setBrgTab('penyaluran')">Penyaluran Keluar (${d.penyaluran.length})</button>
+        ${isAdmin ? `<button class="tab ${tab === 'kategori' ? 'active' : ''}" onclick="setBrgTab('kategori')">Kategori</button>` : ''}
+      </div>
+
+      ${(() => {
+        if (tab === 'stok') {
+          if (d.stok.length === 0) return `<div class="empty"><div class="empty-text">Belum ada kategori barang.</div></div>`;
+          return `
+            <div class="stok-grid">
+              ${d.stok.map(s => `
+                <div class="stok-card ${s.sisa <= 0 ? 'empty' : ''}">
+                  <div class="stok-name">${escapeHtml(s.nama)}</div>
+                  <div class="stok-value">${s.sisa.toLocaleString('id-ID')} <span class="stok-unit">${escapeHtml(s.satuan || '')}</span></div>
+                  <div class="stok-meta">Masuk: ${s.masuk.toLocaleString('id-ID')} · Keluar: ${s.keluar.toLocaleString('id-ID')}</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+        if (tab === 'sumbangan' || tab === 'penyaluran') {
+          const items = tab === 'sumbangan' ? d.sumbangan : d.penyaluran;
+          return `
+            <div class="action-bar"><div></div>
+              <button class="btn" onclick="showBarangForm('${tab}')">+ Tambah</button>
+            </div>
+            ${items.length === 0 ? `<div class="empty"><div class="empty-text">Belum ada data.</div></div>` : `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th>
+                      <th>Kategori</th>
+                      <th>Jumlah</th>
+                      <th>${tab === 'sumbangan' ? 'Penyumbang' : 'Penerima'}</th>
+                      <th>Catatan</th>
+                      ${isAdmin ? '<th></th>' : ''}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${items.map(it => `
+                      <tr>
+                        <td>${fmtTanggalShort(it.tanggal)}</td>
+                        <td>${escapeHtml(it.nama_kategori)}</td>
+                        <td>${Number(it.jumlah).toLocaleString('id-ID')} ${escapeHtml(it.satuan || '')}</td>
+                        <td>${escapeHtml(tab === 'sumbangan' ? (it.penyumbang || '-') : (it.penerima || '-'))}</td>
+                        <td>${escapeHtml(it.catatan || '')}</td>
+                        ${isAdmin ? `
+                          <td style="text-align:right;white-space:nowrap;">
+                            <button class="icon-btn" onclick="showBarangForm('${tab}','${it.id}')">✎</button>
+                            <button class="icon-btn danger" onclick="deleteBarang('${tab}','${it.id}')">×</button>
+                          </td>
+                        ` : ''}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          `;
+        }
+        if (tab === 'kategori') {
+          return `
+            <div class="action-bar"><div></div>
+              <button class="btn" onclick="showKategoriForm()">+ Kategori</button>
+            </div>
+            ${d.kategori.length === 0 ? `<div class="empty"><div class="empty-text">Belum ada kategori.</div></div>` : `
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Nama</th><th>Satuan</th><th>Keterangan</th><th></th></tr></thead>
+                  <tbody>
+                    ${d.kategori.map(k => `
+                      <tr>
+                        <td><strong>${escapeHtml(k.nama_kategori)}</strong></td>
+                        <td>${escapeHtml(k.satuan || '')}</td>
+                        <td>${escapeHtml(k.keterangan || '')}</td>
+                        <td style="text-align:right;white-space:nowrap;">
+                          <button class="icon-btn" onclick="showKategoriForm('${k.id}')">✎</button>
+                          <button class="icon-btn danger" onclick="deleteKategori('${k.id}')">×</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          `;
+        }
+      })()}
+    </div>
+  `;
+}
+
+function setBrgTab(t) { STATE._brgTab = t; render(); }
+
+function showKategoriForm(id) {
+  const k = id ? STATE.data.kategori.find(x => x.id === id) : null;
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">${k ? 'Edit' : 'Tambah'} Kategori Barang</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <form onsubmit="submitKategori(event, ${k ? `'${k.id}'` : 'null'})">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Nama Kategori *</label>
+          <input class="form-input" name="nama_kategori" required value="${escapeHtml(k ? k.nama_kategori : '')}" placeholder="Mis: Beras, Pakaian Layak Pakai, Buku Tulis" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Satuan *</label>
+          <input class="form-input" name="satuan" required value="${escapeHtml(k ? (k.satuan || '') : 'pcs')}" placeholder="kg, pcs, paket, dus, dll" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Keterangan</label>
+          <textarea class="form-textarea" name="keterangan">${escapeHtml(k ? (k.keterangan || '') : '')}</textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-sm">Simpan</button>
+      </div>
+    </form>
+  `);
+}
+
+async function submitKategori(e, id) {
+  e.preventDefault();
+  const f = e.target;
+  const payload = {
+    nama_kategori: f.nama_kategori.value.trim(),
+    satuan: f.satuan.value.trim(),
+    keterangan: f.keterangan.value.trim()
+  };
+  setLoading(true);
+  try {
+    if (id) {
+      payload.id = id;
+      await call('apiUpdateKategori', STATE.token, payload);
+    } else {
+      await call('apiCreateKategori', STATE.token, payload);
+    }
+    toast('Kategori disimpan', 'success');
+    closeModal();
+    await loadData();
+    render();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function deleteKategori(id) {
+  if (!confirm('Hapus kategori ini? Data sumbangan/penyaluran yang merujuk ke kategori ini akan kehilangan nama-nya.')) return;
+  setLoading(true);
+  try {
+    await call('apiDeleteKategori', STATE.token, id);
+    toast('Kategori dihapus', 'success');
+    await loadData();
+    render();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+function showBarangForm(jenis, id) {
+  const items = jenis === 'sumbangan' ? STATE.data.sumbangan : STATE.data.penyaluran;
+  const it = id ? items.find(x => x.id === id) : null;
+  const today = new Date().toISOString().split('T')[0];
+
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">${it ? 'Edit' : 'Tambah'} ${jenis === 'sumbangan' ? 'Sumbangan' : 'Penyaluran'}</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <form onsubmit="submitBarang(event,'${jenis}',${it ? `'${it.id}'` : 'null'})">
+      <div class="modal-body">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tanggal *</label>
+            <input class="form-input" type="date" name="tanggal" required value="${it ? it.tanggal : today}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kategori *</label>
+            <select class="form-select" name="kategori_id" required>
+              <option value="">-- Pilih kategori --</option>
+              ${STATE.data.kategori.map(k => `<option value="${k.id}" ${it && it.kategori_id === k.id ? 'selected' : ''}>${escapeHtml(k.nama_kategori)} (${escapeHtml(k.satuan || '')})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Jumlah *</label>
+            <input class="form-input" type="number" name="jumlah" required min="0" step="any" value="${it ? it.jumlah : ''}" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">${jenis === 'sumbangan' ? 'Penyumbang' : 'Penerima'}</label>
+            <input class="form-input" name="orang" value="${escapeHtml(it ? (jenis === 'sumbangan' ? it.penyumbang : it.penerima) : '')}" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Catatan</label>
+          <textarea class="form-textarea" name="catatan">${escapeHtml(it ? (it.catatan || '') : '')}</textarea>
+        </div>
+        ${jenis === 'penyaluran' ? `
+          <div class="form-group">
+            <label class="form-label">Terkait Kegiatan (opsional)</label>
+            <select class="form-select" name="kegiatan_id">
+              <option value="">-- Tidak terkait --</option>
+              ${STATE.data.kegiatan.map(k => `<option value="${k.id}" ${it && it.kegiatan_id === k.id ? 'selected' : ''}>${escapeHtml(k.judul)} (${fmtTanggalShort(k.tanggal)})</option>`).join('')}
+            </select>
+          </div>
+        ` : ''}
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-sm">Simpan</button>
+      </div>
+    </form>
+  `);
+}
+
+async function submitBarang(e, jenis, id) {
+  e.preventDefault();
+  const f = e.target;
+  const payload = {
+    tanggal: f.tanggal.value,
+    kategori_id: f.kategori_id.value,
+    jumlah: f.jumlah.value,
+    catatan: f.catatan.value.trim()
+  };
+  if (jenis === 'sumbangan') payload.penyumbang = f.orang.value.trim();
+  else { payload.penerima = f.orang.value.trim(); payload.kegiatan_id = f.kegiatan_id ? f.kegiatan_id.value : ''; }
+
+  setLoading(true);
+  try {
+    if (id) {
+      payload.id = id;
+      await call('apiUpdateBarang', STATE.token, jenis, payload);
+    } else {
+      await call('apiCreateBarang', STATE.token, jenis, payload);
+    }
+    toast('Data tersimpan', 'success');
+    closeModal();
+    await loadData();
+    render();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function deleteBarang(jenis, id) {
+  if (!confirm('Hapus data ini?')) return;
+  setLoading(true);
+  try {
+    await call('apiDeleteBarang', STATE.token, jenis, id);
+    toast('Data dihapus', 'success');
+    await loadData();
+    render();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+// ============================================
+// VIEW: TENTANG
+// ============================================
+function renderTentang() {
+  const s = STATE.data.pengaturan || {};
+  return `
+    <div class="container-narrow">
+      <div class="section-title">
+        <span class="section-title-icon">${SVG_ICONS.info}</span>
+        Tentang Kami
+      </div>
+      <div class="about-section">
+        <h3>${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</h3>
+        <p>${escapeHtml(s.tentang_kami || '')}</p>
+      </div>
+      <div class="about-section">
+        <h3>Visi</h3>
+        <p>${escapeHtml(s.visi || '')}</p>
+      </div>
+      <div class="about-section">
+        <h3>Misi</h3>
+        <p>${escapeHtml(s.misi || '')}</p>
+      </div>
+      <div class="about-section">
+        <h3>Kontak & Donasi</h3>
+        <div class="about-grid">
+          ${s.alamat ? `<div class="about-info"><div class="about-info-label">Alamat</div><div class="about-info-value">${escapeHtml(s.alamat)}</div></div>` : ''}
+          ${s.kontak_email ? `<div class="about-info"><div class="about-info-label">Email</div><div class="about-info-value">${escapeHtml(s.kontak_email)}</div></div>` : ''}
+          ${s.kontak_telp ? `<div class="about-info"><div class="about-info-label">Telepon</div><div class="about-info-value">${escapeHtml(s.kontak_telp)}</div></div>` : ''}
+          ${s.instagram ? `<div class="about-info"><div class="about-info-label">Instagram</div><div class="about-info-value">${escapeHtml(s.instagram)}</div></div>` : ''}
+          ${s.facebook ? `<div class="about-info"><div class="about-info-label">Facebook</div><div class="about-info-value">${escapeHtml(s.facebook)}</div></div>` : ''}
+          ${s.nomor_rekening ? `<div class="about-info"><div class="about-info-label">Rekening Donasi</div><div class="about-info-value">${escapeHtml(s.nomor_rekening)}</div></div>` : ''}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================
+// VIEW: PENGGUNA (admin)
+// ============================================
+function renderPengguna() {
+  if (!STATE._users) {
+    return `<div class="container"><div class="empty"><div class="empty-text">Memuat pengguna...</div></div></div>`;
+  }
+
+  return `
+    <div class="container">
+      <div class="action-bar">
+        <div class="section-title" style="margin:0;"><span class="section-title-icon">${SVG_ICONS.users}</span>Manajemen Pengguna</div>
+        <button class="btn" onclick="showUserForm()">+ Pengguna Baru</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Status</th><th>Dibuat</th><th></th></tr></thead>
+          <tbody>
+            ${STATE._users.map(u => `
+              <tr>
+                <td><strong>${escapeHtml(u.username)}</strong></td>
+                <td>${escapeHtml(u.nama)}</td>
+                <td><span class="badge badge-${u.role}">${u.role}</span></td>
+                <td><span class="badge ${u.aktif ? 'badge-active' : 'badge-inactive'}">${u.aktif ? 'Aktif' : 'Nonaktif'}</span></td>
+                <td>${fmtTanggalShort(u.dibuat_pada)}</td>
+                <td style="text-align:right;white-space:nowrap;">
+                  <button class="icon-btn" onclick="showUserForm('${u.id}')" title="Edit">✎</button>
+                  ${u.username === 'admin' || u.id === STATE.user.id ? '' : `<button class="icon-btn danger" onclick="deleteUser('${u.id}')" title="Hapus">×</button>`}
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function showUserForm(id) {
+  const u = id ? STATE._users.find(x => x.id === id) : null;
+  openModal(`
+    <div class="modal-header">
+      <div class="modal-title">${u ? 'Edit' : 'Pengguna Baru'}</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <form onsubmit="submitUser(event, ${u ? `'${u.id}'` : 'null'})">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label">Username *</label>
+          <input class="form-input" name="username" required value="${escapeHtml(u ? u.username : '')}" ${u ? 'readonly style="background:var(--bg);"' : ''} />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nama Lengkap *</label>
+          <input class="form-input" name="nama" required value="${escapeHtml(u ? u.nama : '')}" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password ${u ? '(kosongkan jika tidak diubah)' : '*'}</label>
+          <input class="form-input" type="password" name="password" ${u ? '' : 'required'} />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Role *</label>
+            <select class="form-select" name="role" required>
+              <option value="user" ${u && u.role === 'user' ? 'selected' : ''}>User</option>
+              <option value="admin" ${u && u.role === 'admin' ? 'selected' : ''}>Admin</option>
+            </select>
+          </div>
+          ${u ? `
+          <div class="form-group">
+            <label class="form-label">Status</label>
+            <select class="form-select" name="aktif">
+              <option value="true" ${u.aktif ? 'selected' : ''}>Aktif</option>
+              <option value="false" ${!u.aktif ? 'selected' : ''}>Nonaktif</option>
+            </select>
+          </div>
+          ` : ''}
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-sm">Simpan</button>
+      </div>
+    </form>
+  `);
+}
+
+async function submitUser(e, id) {
+  e.preventDefault();
+  const f = e.target;
+  const payload = {
+    username: f.username.value.trim(),
+    nama: f.nama.value.trim(),
+    role: f.role.value
+  };
+  if (f.password.value) payload.password = f.password.value;
+  if (f.aktif) payload.aktif = f.aktif.value === 'true';
+
+  setLoading(true);
+  try {
+    if (id) {
+      payload.id = id;
+      await call('apiUpdateUser', STATE.token, payload);
+    } else {
+      await call('apiCreateUser', STATE.token, payload);
+    }
+    toast('Pengguna disimpan', 'success');
+    closeModal();
+    // Refresh users list
+    const usersRes = await call('apiListUsers', STATE.token);
+    STATE._users = usersRes.data.users;
+    render();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+async function deleteUser(id) {
+  if (!confirm('Hapus pengguna ini? Tindakan ini tidak dapat dibatalkan.')) return;
+  setLoading(true);
+  try {
+    await call('apiDeleteUser', STATE.token, id);
+    toast('Pengguna dihapus', 'success');
+    const usersRes = await call('apiListUsers', STATE.token);
+    STATE._users = usersRes.data.users;
+    render();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+// ============================================
+// VIEW: PENGATURAN (admin)
+// ============================================
+function renderPengaturan() {
+  const s = STATE.data.pengaturan || {};
+  const fields = [
+    { key: 'nama_yayasan', label: 'Nama Yayasan', type: 'text' },
+    { key: 'motto', label: 'Motto', type: 'text' },
+    { key: 'tentang_kami', label: 'Tentang Kami', type: 'textarea' },
+    { key: 'visi', label: 'Visi', type: 'textarea' },
+    { key: 'misi', label: 'Misi', type: 'textarea' },
+    { key: 'alamat', label: 'Alamat', type: 'text' },
+    { key: 'kontak_email', label: 'Email Kontak', type: 'text' },
+    { key: 'kontak_telp', label: 'Telepon Kontak', type: 'text' },
+    { key: 'instagram', label: 'Instagram', type: 'text' },
+    { key: 'facebook', label: 'Facebook', type: 'text' },
+    { key: 'nomor_rekening', label: 'Nomor Rekening Donasi', type: 'text' }
+  ];
+
+  return `
+    <div class="container-narrow">
+      <div class="section-title">
+        <span class="section-title-icon">${SVG_ICONS.settings}</span>
+        Pengaturan Yayasan
+      </div>
+      <form onsubmit="submitPengaturan(event)">
+        <div class="about-section">
+          ${fields.map(f => `
+            <div class="form-group">
+              <label class="form-label">${f.label}</label>
+              ${f.type === 'textarea'
+                ? `<textarea class="form-textarea" name="${f.key}" style="min-height:100px;">${escapeHtml(s[f.key] || '')}</textarea>`
+                : `<input class="form-input" name="${f.key}" value="${escapeHtml(s[f.key] || '')}" />`}
+            </div>
+          `).join('')}
+          <button type="submit" class="btn" style="margin-top:8px;">Simpan Pengaturan</button>
+        </div>
+      </form>
+    </div>
+  `;
+}
+
+async function submitPengaturan(e) {
+  e.preventDefault();
+  const f = e.target;
+  const payload = {};
+  Array.from(f.elements).forEach(el => {
+    if (el.name) payload[el.name] = el.value;
+  });
+  setLoading(true);
+  try {
+    await call('apiUpdatePengaturan', STATE.token, payload);
+    toast('Pengaturan disimpan', 'success');
+    await loadData();
+    render();
+  } catch (err) { toast(err.message, 'error'); }
+  finally { setLoading(false); }
+}
+
+// ============================================
+// MODAL
+// ============================================
+function openModal(html, isLarge) {
+  closeModal();
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.id = 'modalBackdrop';
+  backdrop.innerHTML = `<div class="modal ${isLarge ? 'modal-lg' : ''}">${html}</div>`;
+  backdrop.onclick = e => { if (e.target === backdrop) closeModal(); };
+  document.body.appendChild(backdrop);
+}
+
+function closeModal() {
+  const m = $('modalBackdrop');
+  if (m) m.remove();
+}
+
+function showLoginModal() {
+  openModal(`
+    <div class="login-card" style="box-shadow:none;padding:32px 28px;">
+      <div class="login-logo" style="color:var(--orange);">${LOGO_SVG}</div>
+      <div class="login-title">Faza Foundation</div>
+      <div class="login-subtitle">Masuk ke akun Anda</div>
+      <form onsubmit="submitLogin(event)" style="text-align:left;">
+        <div class="form-group">
+          <label class="form-label">Username</label>
+          <input class="form-input" name="username" required autofocus />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input class="form-input" type="password" name="password" required />
+        </div>
+        <button type="submit" class="btn" style="width:100%;justify-content:center;margin-top:8px;">Masuk</button>
+        <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:8px;" onclick="closeModal()">Batal</button>
+      </form>
+    </div>
+  `);
+  // Replace modal content style (no header)
+  const modal = document.querySelector('.modal');
+  if (modal) modal.style.maxWidth = '400px';
+}
+
+async function submitLogin(e) {
+  e.preventDefault();
+  const f = e.target;
+  await login(f.username.value.trim(), f.password.value);
+}
+
+// ============================================
+// NAV
+// ============================================
+async function navTo(view) {
+  STATE.view = view;
+  if (view === 'pengguna' && STATE.user && STATE.user.role === 'admin') {
+    setLoading(true);
+    try {
+      const res = await call('apiListUsers', STATE.token);
+      STATE._users = res.data.users;
+    } catch (err) {
+      toast(err.message, 'error');
+      STATE._users = [];
+    } finally {
+      setLoading(false);
+    }
+  }
+  render();
+}
+
+function attachEvents() {}
+
+// ============================================
+// BOOT
+// ============================================
+window.addEventListener('DOMContentLoaded', async function() {
+  setLoading(true, 'Menyiapkan ruang kebaikan…');
+  try {
+    await checkSession();
+    await loadData();
+    render();
+  } catch (err) {
+    console.error('Boot error:', err);
+    document.getElementById('app').innerHTML =
+      '<div style="padding:40px;text-align:center;color:#A32D2D;">' +
+      '<h2 style="margin-bottom:12px;">Gagal memuat aplikasi</h2>' +
+      '<p style="color:#666;font-size:14px;">' + (err.message || err) + '</p>' +
+      '<button onclick="location.reload()" style="margin-top:20px;background:#D85A30;color:white;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;">Muat Ulang</button>' +
+      '</div>';
+  } finally {
+    setLoading(false);
+  }
+});
+</script>
