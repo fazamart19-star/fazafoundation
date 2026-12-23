@@ -28,14 +28,107 @@ const SVG_ICONS = {
   calendar: _svg('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
   user: _svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
   users: _svg('<circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/>'),
+  pin: _svg('<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
+  arrow: _svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
+  chat: _svg('<path d="M20.5 11.5a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.6-4.4a8.5 8.5 0 1 1 15.4-4.6z"/>'),
+  image: _svg('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-9 9"/>'),
+  lock: _svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  menu: _svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
   info: _svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.5" r="0.8" fill="currentColor"/>'),
   package: _svg('<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'),
   settings: _svg('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')
 };
 
-const _leaf = (x, y, rot, sc) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})"><path d="M0 0C-45-36-27-102 0-120C27-102 45-36 0 0Z" fill="rgba(255,255,255,0.13)"/><path d="M0-6V-112M0-40L-16-58M0-40L16-58M0-75L-12-90M0-75L12-90" stroke="rgba(255,255,255,0.18)" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
-const _branch = (cls) => `<svg class="hero-leaves ${cls}" viewBox="0 0 300 400"><path d="M30 400C60 320 90 250 120 190C140 150 150 110 150 70" stroke="rgba(255,255,255,0.16)" stroke-width="6" fill="none" stroke-linecap="round"/>${_leaf(150, 72, 10, 0.9)}${_leaf(122, 188, -42, 1.1)}${_leaf(126, 182, 46, 1.0)}${_leaf(76, 292, -56, 1.2)}${_leaf(86, 282, 52, 0.9)}</svg>`;
-const HERO_DECOR = `<div class="hero-decor" aria-hidden="true">${_branch('left')}${_branch('right')}<svg class="hero-waves" viewBox="0 0 1440 200" preserveAspectRatio="none"><path d="M0 120C360 40 720 200 1080 110S1440 60 1440 60V200H0Z" fill="rgba(255,255,255,0.08)"/><path d="M0 160C400 90 800 210 1440 120V200H0Z" fill="rgba(120,30,0,0.12)"/><path d="M0 100C380 30 760 180 1440 70" stroke="rgba(255,255,255,0.25)" stroke-width="1.5" fill="none"/></svg></div>`;
+// Dua garis miring dirangkai terpisah: HtmlService bisa memotong string yang memuatnya
+const HTTPS = 'https:' + '/' + '/';
+const IMG_URL = window.FF_CONFIG ? 'assets/img/' : HTTPS + 'fazamart19-star.github.io/fazafoundation/assets/img/';
+
+const FOTO_KREDIT = [
+  ['Herry Sutanto', '4fyti0OWJk0'],
+  ['Deski Jayantoro', 'WIV4BRB1bv4'],
+  ['Mufid Majnun', 'Bs7o7gkq7Dw']
+];
+
+// Pakai bersama referrerpolicy="no-referrer": Google menolak (429) sebagian permintaan
+// yang membawa alamat situs lain.
+function driveThumb(fileId, width) {
+  return HTTPS + 'drive.google.com/thumbnail?id=' + encodeURIComponent(fileId) + '&sz=w' + width;
+}
+
+function fotoKegiatan(k) {
+  return (k.media || []).find(m => m.tipe === 'foto');
+}
+
+// Nomor di Pengaturan ditulis bebas (+62 851-…, 0851…); WhatsApp perlu 62…
+function waUrl(pesan) {
+  const s = (STATE.data && STATE.data.pengaturan) || {};
+  const no = String(s.kontak_telp || '').replace(/\D/g, '').replace(/^0/, '62');
+  if (no.length < 10) return '';
+  return HTTPS + 'wa.me/' + no + '?text=' + encodeURIComponent(pesan || 'Assalamualaikum, saya ingin bertanya tentang kegiatan Faza Foundation.');
+}
+
+function renderTombolKontak(cls, label) {
+  const url = waUrl();
+  return url
+    ? `<a class="${cls}" href="${url}" target="_blank" rel="noopener">${SVG_ICONS.chat}${label}</a>`
+    : `<button class="${cls}" onclick="navTo('tentang')">${SVG_ICONS.chat}${label}</button>`;
+}
+
+// Kontak kosong atau email yang tidak valid tidak ditampilkan
+function daftarKontak() {
+  const s = (STATE.data && STATE.data.pengaturan) || {};
+  const email = String(s.kontak_email || '').trim();
+  return [
+    ['Alamat', s.alamat],
+    ['WhatsApp', s.kontak_telp],
+    ['Email', /^\S+@\S+\.\S+$/.test(email) ? email : ''],
+    ['Instagram', s.instagram],
+    ['Facebook', s.facebook]
+  ].filter(x => String(x[1] || '').trim());
+}
+
+// ---------- Program & kategori ----------
+// `cocok` mengelompokkan kategori pengeluaran yang penulisannya beragam.
+// Urutan penting: "Sembako jumat berkah" termasuk Jumat Berkah.
+const PROGRAM = [
+  { nama: 'Jumat Berkah', cocok: /jum'?at/i,
+    isi: 'Berbagi makanan dan sembako di hari Jumat bagi warga yang membutuhkan.' },
+  { nama: 'Sembako', cocok: /sembako/i,
+    isi: 'Membantu kebutuhan dapur keluarga lewat paket dan subsidi bahan pokok.' },
+  { nama: 'Bantuan Sosial', cocok: /bansos|bantuan sosial/i,
+    isi: 'Bantuan langsung bagi warga yang sedang menghadapi kesulitan.' }
+];
+
+function namaKategori(raw) {
+  const p = PROGRAM.find(x => x.cocok.test(String(raw || '')));
+  return p ? p.nama : (String(raw || '').trim() || 'Lainnya');
+}
+
+function rekapKategori(d) {
+  const map = {};
+  d.pengeluaran.forEach(p => {
+    const n = namaKategori(p.kategori);
+    if (!map[n]) map[n] = { nama: n, total: 0, kali: 0 };
+    map[n].total += p.jumlah;
+    map[n].kali++;
+  });
+  return Object.keys(map).map(n => map[n]).sort((a, b) => b.total - a.total);
+}
+
+function renderRekapKategori(d) {
+  const rekap = rekapKategori(d);
+  if (rekap.length === 0) return '<p class="muted">Belum ada penyaluran yang tercatat.</p>';
+  const max = rekap[0].total || 1;
+  return `
+    <ul class="rekap">
+      ${rekap.map(r => `
+        <li>
+          <div class="rekap-baris"><span>${escapeHtml(r.nama)}</span><strong>${fmtRupiah(r.total)}</strong></div>
+          <div class="rekap-bar"><span style="width:${Math.max(2, Math.round(r.total / max * 100))}%"></span></div>
+          <div class="rekap-ket">${r.kali} penyaluran</div>
+        </li>`).join('')}
+    </ul>`;
+}
 
 function renderStatCards(d) {
   return `
@@ -322,11 +415,28 @@ function render() {
 function renderFooter() {
   const s = (STATE.data && STATE.data.pengaturan) || {};
   return `
-    <div class="footer">
-      <div class="footer-brand">${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</div>
-      <div>${escapeHtml(s.motto || 'Peduli · Berbagi · Berdampak')}</div>
-      <div style="margin-top:10px;opacity:0.6;font-size:11px;">© ${new Date().getFullYear()} Faza Foundation</div>
-    </div>
+    <footer class="footer">
+      <div class="wrap footer-grid">
+        <div>
+          <div class="footer-brand"><span class="footer-logo">${LOGO_SVG}</span>${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</div>
+          <p>Berbagi dengan sesama, dimulai dari lingkungan terdekat dan dicatat secara terbuka.</p>
+        </div>
+        <nav aria-label="Menu bawah">
+          <h2>Jelajahi</h2>
+          <button onclick="navTo('kegiatan')">Kegiatan</button>
+          <button onclick="navTo('keuangan')">Laporan keuangan</button>
+          <button onclick="navTo('tentang')">Tentang kami</button>
+        </nav>
+        <div>
+          <h2>Kontak</h2>
+          <dl>${daftarKontak().map(k => `<div><dt>${k[0]}</dt><dd>${escapeHtml(k[1])}</dd></div>`).join('')}</dl>
+        </div>
+      </div>
+      <div class="wrap footer-bawah">
+        <span>© ${new Date().getFullYear()} ${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</span>
+        <span>Foto ilustrasi dari Unsplash: ${FOTO_KREDIT.map(f => `<a href="${HTTPS}unsplash.com/photos/${f[1]}" target="_blank" rel="noopener">${f[0]}</a>`).join(', ')}</span>
+      </div>
+    </footer>
   `;
 }
 
@@ -352,55 +462,69 @@ function renderHeader() {
   };
 
   return `
-    <div class="header">
-      <div class="header-brand" onclick="navTo('beranda')">
-        <div class="header-logo" style="color:white">${LOGO_SVG}</div>
-        <div>
-          <div class="header-title">${escapeHtml(s.nama_yayasan || 'FAZA FOUNDATION').toUpperCase()}</div>
-          <div class="header-tagline">${escapeHtml(s.motto || 'Peduli · Berbagi · Berdampak')}</div>
+    <header class="header">
+      <div class="wrap header-isi">
+        <button class="header-brand" onclick="navTo('beranda')">
+          <span class="header-logo">${LOGO_SVG}</span>
+          <span>${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</span>
+        </button>
+        <button class="menu-btn" aria-label="Buka menu" aria-expanded="false" aria-controls="menuUtama" onclick="toggleMenu(this)">${SVG_ICONS.menu}</button>
+        <div class="header-menu" id="menuUtama">
+          <nav class="header-nav" aria-label="Menu utama">
+            ${tabs.map(t => `<button class="nav-btn ${STATE.view === t ? 'active' : ''}" ${STATE.view === t ? 'aria-current="page"' : ''} onclick="navTo('${t}')">${tabLabels[t]}</button>`).join('')}
+          </nav>
+          <div class="header-user">
+            ${STATE.user
+              ? `<span class="user-chip">${escapeHtml(STATE.user.nama)} · ${STATE.user.role === 'admin' ? 'Admin' : 'User'}</span>
+                 <button class="btn-teks" onclick="logout()">Keluar</button>`
+              : `<button class="btn-teks" onclick="showLoginModal()">Masuk</button>
+                 ${renderTombolKontak('btn', 'Hubungi Kami')}`}
+          </div>
         </div>
       </div>
-      <div class="header-nav">
-        ${tabs.map(t => `<button class="nav-btn ${STATE.view === t ? 'active' : ''}" onclick="navTo('${t}')">${tabLabels[t]}</button>`).join('')}
-      </div>
-      <div class="header-user">
-        ${STATE.user
-          ? `<span class="user-chip">${escapeHtml(STATE.user.nama)} · ${STATE.user.role === 'admin' ? 'Admin' : 'User'}</span>
-             <button class="btn-logout" onclick="logout()">Keluar</button>`
-          : `<button class="btn-login" onclick="showLoginModal()">${SVG_ICONS.user}Masuk</button>`}
-      </div>
-    </div>
+    </header>
   `;
 }
 
+function toggleMenu(btn) {
+  const buka = $('menuUtama').classList.toggle('buka');
+  btn.setAttribute('aria-expanded', String(buka));
+  btn.setAttribute('aria-label', buka ? 'Tutup menu' : 'Buka menu');
+}
+
 const PAGE_HEROES = {
-  kegiatan: ['Kegiatan', 'Jejak Kebaikan Kami'],
-  keuangan: ['Keuangan', 'Transparan · Amanah · Akuntabel'],
-  tentang: ['Tentang Kami', null],
-  barang: ['Barang', 'Stok & Mutasi Barang'],
-  pengguna: ['Pengguna', 'Manajemen Akun'],
-  pengaturan: ['Pengaturan', 'Profil & Konten Yayasan']
+  kegiatan: ['Kegiatan', 'Cerita dan dokumentasi dari setiap kegiatan yang kami jalankan.'],
+  keuangan: ['Laporan Keuangan', 'Dana yang masuk dan disalurkan, tercatat terbuka untuk siapa saja.'],
+  tentang: ['Tentang Kami', 'Siapa kami, apa yang kami tuju, dan cara menghubungi kami.'],
+  barang: ['Barang', 'Stok dan mutasi barang sumbangan.'],
+  pengguna: ['Pengguna', 'Kelola akun yang bisa masuk.'],
+  pengaturan: ['Pengaturan', 'Profil dan konten yayasan.']
 };
 
 function renderHero() {
-  const s = (STATE.data && STATE.data.pengaturan) || {};
-  const motto = s.motto || 'Peduli · Berbagi · Berdampak';
   const page = PAGE_HEROES[STATE.view];
-  if (!page) {
+  if (page) {
     return `
-      <div class="hero">
-        ${HERO_DECOR}
-        <div class="hero-logo" style="color:white">${LOGO_SVG}</div>
-        <div class="hero-title">${escapeHtml((s.nama_yayasan || 'FAZA FOUNDATION').toUpperCase())}</div>
-        <div class="hero-tagline">${escapeHtml(motto)}</div>
+      <div class="judul-halaman">
+        <div class="wrap">
+          <h1>${page[0]}</h1>
+          <p>${page[1]}</p>
+        </div>
       </div>`;
   }
   return `
-    <div class="hero compact">
-      ${HERO_DECOR}
-      <div class="hero-title">${escapeHtml(page[0])}</div>
-      <div class="hero-tagline">${escapeHtml(page[1] || motto)}</div>
-    </div>`;
+    <section class="hero">
+      <img class="hero-foto" src="${IMG_URL}hero-sawah.jpg" srcset="${IMG_URL}hero-sawah-kecil.jpg 900w, ${IMG_URL}hero-sawah.jpg 1920w" sizes="100vw" alt="" fetchpriority="high" />
+      <div class="wrap hero-isi">
+        <h1>Langkah kecil, dampak berarti.</h1>
+        <p>Faza Foundation menyalurkan sembako, bantuan sosial, dan santunan panti asuhan bagi mereka yang membutuhkan, lalu mencatat setiap penyalurannya secara terbuka.</p>
+        <div class="hero-aksi">
+          <button class="btn btn-lg" onclick="navTo('kegiatan')">Lihat Kegiatan</button>
+          <button class="btn btn-lg btn-kaca" onclick="navTo('keuangan')">Laporan Keuangan</button>
+        </div>
+      </div>
+      <span class="foto-ket">Foto ilustrasi</span>
+    </section>`;
 }
 
 function renderContent() {
@@ -417,120 +541,168 @@ function renderContent() {
     case 'pengaturan': body = STATE.user && STATE.user.role === 'admin' ? renderPengaturan() : renderRequireLogin(); break;
     default: body = renderBeranda();
   }
-  return renderHero() + `<div class="page-body">${body}</div>`;
+  return `<main>${renderHero()}${body}</main>`;
 }
 
 function renderRequireLogin() {
-  return `<div class="container"><div class="empty"><div class="empty-icon">🔒</div><div class="empty-text">Anda perlu masuk untuk mengakses halaman ini.</div></div></div>`;
+  return `<div class="container"><div class="empty"><div class="empty-icon">${SVG_ICONS.lock}</div><div class="empty-text">Anda perlu masuk untuk mengakses halaman ini.</div></div></div>`;
 }
 
 // ============================================
 // VIEW: BERANDA
 // ============================================
+function renderAngka(d) {
+  const tgl = d.pemasukan.concat(d.pengeluaran, d.kegiatan).map(x => x.tanggal).filter(Boolean).sort()[0];
+  const sejak = tgl ? new Date(tgl).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' }) : '-';
+  const isi = [
+    [fmtRupiah(d.totalPengeluaran), 'dana disalurkan'],
+    [d.pengeluaran.length, 'penyaluran tercatat'],
+    [d.kegiatan.length, 'kegiatan terdokumentasi'],
+    [sejak, 'mulai pencatatan terbuka']
+  ];
+  return `
+    <section class="angka" aria-label="Ringkasan dampak">
+      <dl class="wrap">${isi.map(x => `<div><dt>${x[1]}</dt><dd>${x[0]}</dd></div>`).join('')}</dl>
+    </section>`;
+}
+
 function renderBeranda() {
   const d = STATE.data;
+  const s = d.pengaturan || {};
+  const rekap = rekapKategori(d);
+  const panti = d.kegiatan.filter(k => /panti/i.test(k.judul + ' ' + (k.deskripsi || ''))).length;
+  const program = PROGRAM.map(p => {
+    const r = rekap.find(x => x.nama === p.nama);
+    return { nama: p.nama, isi: p.isi, ket: r ? r.kali + ' penyaluran tercatat' : '' };
+  }).concat({
+    nama: 'Santunan Panti Asuhan',
+    isi: 'Mengantar sembako, peralatan, dan kebutuhan harian langsung ke panti asuhan.',
+    ket: panti ? panti + ' kegiatan terdokumentasi' : ''
+  });
+  const terkini = d.pemasukan.slice(0, 4).map(p => ({ ...p, _jenis: 'in' }))
+    .concat(d.pengeluaran.slice(0, 4).map(p => ({ ...p, _jenis: 'out' })))
+    .sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).slice(0, 5);
 
   return `
-    <div class="container">
+    ${renderAngka(d)}
 
-      <div class="section-title">
-        <span class="section-title-icon">${SVG_ICONS.chart}</span>
-        Ringkasan Keuangan
-      </div>
-      ${renderStatCards(d)}
-
-      <div class="section-title">
-        <span class="section-title-icon">${SVG_ICONS.calendar}</span>
-        Kegiatan Terbaru
-      </div>
-      ${d.kegiatan.length === 0 ? `
-        <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Belum ada kegiatan.</div></div>
-      ` : `
-        <div class="cards-grid">
-          ${d.kegiatan.slice(0, 6).map(k => renderActivityCard(k)).join('')}
+    <section class="bagian">
+      <div class="wrap dua-kolom">
+        <div>
+          <h2>Kepedulian yang dimulai dari lingkungan terdekat</h2>
+          <p class="teks-besar">${escapeHtml(s.tentang_kami || '')}</p>
+          <button class="tautan" onclick="navTo('tentang')">Kenali kami lebih dekat ${SVG_ICONS.arrow}</button>
         </div>
-      `}
-
-      <div class="section-title">
-        <span class="section-title-icon">${SVG_ICONS.wallet}</span>
-        Transaksi Terkini
+        <figure class="foto-bingkai">
+          <img src="${IMG_URL}tentang-beras.jpg" width="1100" height="734" loading="lazy" alt="Dua tangan menangkup beras hingga membentuk hati" />
+          <figcaption>Foto ilustrasi</figcaption>
+        </figure>
       </div>
-      ${renderTransaksiList([...d.pemasukan.slice(0, 4).map(p => ({...p, _jenis: 'in'})), ...d.pengeluaran.slice(0, 4).map(p => ({...p, _jenis: 'out'}))]
-        .sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).slice(0, 6), false)}
+    </section>
 
-    </div>
+    <section class="bagian bagian-putih">
+      <div class="wrap program">
+        <div class="program-judul">
+          <h2>Program kami</h2>
+          <p>Bantuan sederhana yang langsung terasa manfaatnya, disalurkan sesuai kebutuhan penerima.</p>
+        </div>
+        <ul>
+          ${program.map(p => `
+            <li>
+              <h3>${p.nama}</h3>
+              <div><p>${p.isi}</p>${p.ket ? `<span>${p.ket}</span>` : ''}</div>
+            </li>`).join('')}
+        </ul>
+      </div>
+    </section>
+
+    <section class="bagian">
+      <div class="wrap">
+        <div class="bagian-kepala">
+          <h2>Kegiatan terbaru</h2>
+          ${d.kegiatan.length > 1 ? `<button class="tautan" onclick="navTo('kegiatan')">Semua kegiatan ${SVG_ICONS.arrow}</button>` : ''}
+        </div>
+        ${renderDaftarKegiatan(d.kegiatan.slice(0, 4))}
+      </div>
+    </section>
+
+    <section class="bagian bagian-putih">
+      <div class="wrap">
+        <div class="bagian-kepala">
+          <div>
+            <h2>Terbuka sampai ke rinciannya</h2>
+            <p>Catatan dana masuk dan penyaluran bisa dilihat siapa saja, tanpa perlu masuk.</p>
+          </div>
+          <button class="tautan" onclick="navTo('keuangan')">Laporan lengkap ${SVG_ICONS.arrow}</button>
+        </div>
+        <div class="transparansi">
+          <div><h3>Penyaluran per program</h3>${renderRekapKategori(d)}</div>
+          <div><h3>Transaksi terakhir</h3>${renderTransaksiList(terkini)}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ajakan">
+      <img src="${IMG_URL}ajakan-balon.jpg" loading="lazy" alt="" />
+      <div class="wrap">
+        <h2>Ada yang ingin ditanyakan?</h2>
+        <p>Hubungi kami untuk mengenal kegiatan Faza Foundation atau menanyakan laporan yang Anda lihat di sini.</p>
+        ${renderTombolKontak('btn btn-lg', 'Hubungi Kami')}
+      </div>
+      <span class="foto-ket">Foto ilustrasi</span>
+    </section>
   `;
 }
 
-function renderActivityCard(k) {
-  const firstMedia = (k.media || []).find(m => m.tipe === 'foto');
+function renderDaftarKegiatan(list) {
+  if (list.length === 0) {
+    return `<div class="empty"><div class="empty-icon">${SVG_ICONS.calendar}</div><div class="empty-text">Belum ada kegiatan.</div></div>`;
+  }
+  return `
+    ${renderActivityCard(list[0], true)}
+    ${list.length > 1 ? `<div class="cards-grid">${list.slice(1).map(k => renderActivityCard(k)).join('')}</div>` : ''}`;
+}
+
+function renderActivityCard(k, utama) {
+  const foto = fotoKegiatan(k);
   const isAdmin = STATE.user && STATE.user.role === 'admin';
-  const isUser = !!STATE.user;
-  const isExpanded = STATE._expandedKegiatan === k.id;
-  const desc = k.deskripsi || '';
-  const isLong = desc.length > 180;
+  const jumlah = (k.media || []).length;
 
   return `
-    <div class="activity-card ${isExpanded ? 'expanded' : ''}" id="kegcard-${k.id}">
-      <div class="activity-thumb" onclick="toggleKegiatan('${k.id}')">
-        ${firstMedia
-          ? `<img src="${'https:' + '//drive.google.com/thumbnail?id='}${firstMedia.drive_file_id}&sz=w1200" onerror="loadMediaFallback(this,'${firstMedia.drive_file_id}')" alt="" />`
-          : ICONS.calendar}
-        ${k.media && k.media.length > 0 ? `<div class="activity-thumb-badge">${k.media.length} media</div>` : ''}
-      </div>
+    <article class="activity-card ${utama ? 'utama' : ''}">
+      <button class="activity-thumb" onclick="showKegiatanDetail('${k.id}')" aria-label="Buka cerita: ${escapeHtml(k.judul)}">
+        ${foto
+          ? `<img src="${driveThumb(foto.drive_file_id, utama ? 1200 : 800)}" referrerpolicy="no-referrer" onerror="loadMediaFallback(this,'${foto.drive_file_id}')" loading="lazy" alt="" />`
+          : SVG_ICONS.image}
+      </button>
       <div class="activity-body">
-        <div class="activity-meta-row">
-          <div class="activity-date">${fmtTanggal(k.tanggal)}</div>
+        <div class="activity-meta">
+          <span>${fmtTanggal(k.tanggal)}</span>
+          ${k.lokasi ? `<span>${SVG_ICONS.pin}${escapeHtml(k.lokasi)}</span>` : ''}
+          ${jumlah > 1 ? `<span>${SVG_ICONS.image}${jumlah} media</span>` : ''}
+        </div>
+        <h3>${escapeHtml(k.judul)}</h3>
+        <p class="activity-desc">${escapeHtml(k.deskripsi || '')}</p>
+        <div class="activity-foot">
+          <button class="tautan" onclick="showKegiatanDetail('${k.id}')">${STATE.user ? 'Buka cerita dan media' : 'Baca ceritanya'} ${SVG_ICONS.arrow}</button>
           ${isAdmin ? `
             <div class="activity-actions">
-              <button class="icon-btn" onclick="event.stopPropagation();showKegiatanForm('${k.id}')" title="Edit">✎</button>
-              <button class="icon-btn danger" onclick="event.stopPropagation();deleteKegiatan('${k.id}')" title="Hapus">×</button>
+              <button class="icon-btn" onclick="showKegiatanForm('${k.id}')" title="Edit" aria-label="Edit kegiatan">✎</button>
+              <button class="icon-btn danger" onclick="deleteKegiatan('${k.id}')" title="Hapus" aria-label="Hapus kegiatan">×</button>
             </div>
           ` : ''}
         </div>
-        <div class="activity-title">${escapeHtml(k.judul)}</div>
-        ${k.lokasi ? `<div class="activity-loc">📍 ${escapeHtml(k.lokasi)}</div>` : ''}
-        <div class="activity-desc ${isExpanded ? 'full' : ''}">${escapeHtml(desc)}</div>
-        ${isLong || (k.media && k.media.length > 0) || isUser ? `
-          <div class="activity-foot">
-            ${isLong ? `
-              <button class="link-btn" onclick="toggleKegiatan('${k.id}')">
-                ${isExpanded ? '↑ Tampilkan ringkas' : '↓ Baca selengkapnya'}
-              </button>
-            ` : '<span></span>'}
-            ${k.media && k.media.length > 0 ? `
-              <button class="link-btn" onclick="showMediaGallery('${k.id}')">
-                ${ICONS.media} Lihat ${k.media.length} media
-              </button>
-            ` : ''}
-            ${isUser && !(k.media && k.media.length > 0) ? `
-              <button class="link-btn" onclick="showMediaGallery('${k.id}')">
-                ${ICONS.upload} Upload Media
-              </button>
-            ` : ''}
-          </div>
-        ` : ''}
       </div>
-    </div>
+    </article>
   `;
 }
 
-function toggleKegiatan(id) {
-  STATE._expandedKegiatan = STATE._expandedKegiatan === id ? null : id;
-  render();
-  // Scroll to card if just expanded
-  if (STATE._expandedKegiatan === id) {
-    setTimeout(() => {
-      const el = document.getElementById('kegcard-' + id);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 50);
-  }
-}
-
-function showMediaGallery(id) {
-  const k = STATE.data.kegiatan.find(x => x.id === id);
-  if (!k) return;
-  showKegiatanDetail(id);
+// Paragraf dipisah baris kosong; paragraf yang diawali tanda kutip menjadi kutipan
+function renderCerita(teks) {
+  return String(teks || '').split(/\n\s*\n/).filter(x => x.trim()).map(x => {
+    const isi = escapeHtml(x.trim()).replace(/\n/g, '<br>');
+    return /^[“"]/.test(x.trim()) ? `<blockquote>${isi}</blockquote>` : `<p>${isi}</p>`;
+  }).join('');
 }
 
 // Fallback: when Drive thumbnail URL fails (file not public), fetch via API and set as data URL
@@ -569,23 +741,10 @@ function renderTransaksiList(items, showActions) {
 // VIEW: KEGIATAN
 // ============================================
 function renderKegiatan() {
-  const d = STATE.data;
   return `
-    <div class="container">
-      <div class="action-bar">
-        <div class="section-title" style="margin:0;">
-          <span class="section-title-icon">${SVG_ICONS.calendar}</span>
-          Semua Kegiatan
-        </div>
-        ${STATE.user ? `<button class="btn" onclick="showKegiatanForm()">+ Kegiatan Baru</button>` : ''}
-      </div>
-      ${d.kegiatan.length === 0 ? `
-        <div class="empty"><div class="empty-icon">📋</div><div class="empty-text">Belum ada kegiatan.</div></div>
-      ` : `
-        <div class="cards-grid">
-          ${d.kegiatan.map(k => renderActivityCard(k)).join('')}
-        </div>
-      `}
+    <div class="wrap isi-halaman">
+      ${STATE.user ? `<div class="action-bar"><div></div><button class="btn" onclick="showKegiatanForm()">+ Kegiatan Baru</button></div>` : ''}
+      ${renderDaftarKegiatan(STATE.data.kegiatan)}
     </div>
   `;
 }
@@ -595,29 +754,36 @@ async function showKegiatanDetail(id) {
   if (!k) return;
   const isAdmin = STATE.user && STATE.user.role === 'admin';
   const isUser = !!STATE.user;
+  const media = k.media || [];
+  const foto = fotoKegiatan(k);
 
   openModal(`
     <div class="modal-header">
-      <div class="modal-title">Media: ${escapeHtml(k.judul)}</div>
-      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="activity-meta" style="margin:0;">
+        <span>${fmtTanggal(k.tanggal)}</span>
+        ${k.lokasi ? `<span>${SVG_ICONS.pin}${escapeHtml(k.lokasi)}</span>` : ''}
+      </div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Tutup">×</button>
     </div>
-    <div class="modal-body">
-      <div style="font-size:12px;color:var(--orange);text-transform:uppercase;letter-spacing:0.5px;font-weight:600;margin-bottom:14px;">${fmtTanggal(k.tanggal)}</div>
+    <div class="modal-body cerita">
+      <h2>${escapeHtml(k.judul)}</h2>
+      ${foto ? `<img class="cerita-foto" src="${driveThumb(foto.drive_file_id, 1200)}" referrerpolicy="no-referrer" onerror="loadMediaFallback(this,'${foto.drive_file_id}')" alt="Dokumentasi kegiatan" />` : ''}
+      ${renderCerita(k.deskripsi)}
 
-      ${k.media && k.media.length > 0 ? `
+      ${media.length > 1 || (isUser && media.length > 0) ? `
+        <h3>Dokumentasi</h3>
         <div class="media-grid">
-          ${k.media.map(m => `
-            <div class="media-item" onclick="window.open('${'https:' + '//drive.google.com/file/d/'}${m.drive_file_id}/view','_blank')">
+          ${media.map(m => `
+            <div class="media-item" onclick="window.open('${HTTPS}drive.google.com/file/d/${m.drive_file_id}/view','_blank')">
               ${m.tipe === 'video'
                 ? `<div style="display:flex;align-items:center;justify-content:center;height:100%;background:var(--text);color:white;font-size:30px;">▶</div>`
-                : `<img src="${'https:' + '//drive.google.com/thumbnail?id='}${m.drive_file_id}&sz=w300" onerror="loadMediaFallback(this,'${m.drive_file_id}')" alt="" />`}
-              ${isAdmin ? `<button class="media-remove" onclick="event.stopPropagation();deleteMedia('${m.id}','${k.id}')">×</button>` : ''}
+                : `<img src="${driveThumb(m.drive_file_id, 300)}" referrerpolicy="no-referrer" onerror="loadMediaFallback(this,'${m.drive_file_id}')" alt="" />`}
+              ${isAdmin ? `<button class="media-remove" onclick="event.stopPropagation();deleteMedia('${m.id}','${k.id}')" aria-label="Hapus media">×</button>` : ''}
             </div>
           `).join('')}
         </div>
-      ` : `
-        <div class="empty" style="padding:32px 20px;"><div class="empty-icon">📷</div><div class="empty-text">Belum ada media. ${isUser ? 'Klik tombol di bawah untuk upload.' : ''}</div></div>
-      `}
+      ` : ''}
+      ${isUser && media.length === 0 ? '<p class="muted">Belum ada media. Klik tombol di bawah untuk upload.</p>' : ''}
 
       ${isUser ? `
         <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border);">
@@ -629,7 +795,7 @@ async function showKegiatanDetail(id) {
         </div>
       ` : ''}
     </div>
-  `);
+  `, true);
 }
 
 function showKegiatanForm(id) {
@@ -769,10 +935,16 @@ function renderKeuangan() {
   const tab = STATE._keuTab || 'pemasukan';
 
   return `
-    <div class="container">
+    <div class="wrap isi-halaman">
       ${renderStatCards(d)}
 
-      <div class="tabs" style="margin-top:28px;">
+      <div class="keuangan-rekap">
+        <h2>Penyaluran per program</h2>
+        ${renderRekapKategori(d)}
+      </div>
+
+      <h2 class="judul-rincian">Rincian transaksi</h2>
+      <div class="tabs">
         <button class="tab ${tab === 'pemasukan' ? 'active' : ''}" onclick="setKeuTab('pemasukan')">Pemasukan (${d.pemasukan.length})</button>
         <button class="tab ${tab === 'pengeluaran' ? 'active' : ''}" onclick="setKeuTab('pengeluaran')">Pengeluaran (${d.pengeluaran.length})</button>
       </div>
@@ -1193,36 +1365,39 @@ async function deleteBarang(jenis, id) {
 // ============================================
 function renderTentang() {
   const s = STATE.data.pengaturan || {};
+  const misi = String(s.misi || '').split('\n').map(x => x.trim()).filter(Boolean);
   return `
-    <div class="container-narrow">
-      <div class="section-title">
-        <span class="section-title-icon">${SVG_ICONS.info}</span>
-        Tentang Kami
-      </div>
-      <div class="about-section">
-        <h3>${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</h3>
-        <p>${escapeHtml(s.tentang_kami || '')}</p>
-      </div>
-      <div class="about-section">
-        <h3>Visi</h3>
-        <p>${escapeHtml(s.visi || '')}</p>
-      </div>
-      <div class="about-section">
-        <h3>Misi</h3>
-        <p>${escapeHtml(s.misi || '')}</p>
-      </div>
-      <div class="about-section">
-        <h3>Kontak & Donasi</h3>
-        <div class="about-grid">
-          ${s.alamat ? `<div class="about-info"><div class="about-info-label">Alamat</div><div class="about-info-value">${escapeHtml(s.alamat)}</div></div>` : ''}
-          ${s.kontak_email ? `<div class="about-info"><div class="about-info-label">Email</div><div class="about-info-value">${escapeHtml(s.kontak_email)}</div></div>` : ''}
-          ${s.kontak_telp ? `<div class="about-info"><div class="about-info-label">Telepon</div><div class="about-info-value">${escapeHtml(s.kontak_telp)}</div></div>` : ''}
-          ${s.instagram ? `<div class="about-info"><div class="about-info-label">Instagram</div><div class="about-info-value">${escapeHtml(s.instagram)}</div></div>` : ''}
-          ${s.facebook ? `<div class="about-info"><div class="about-info-label">Facebook</div><div class="about-info-value">${escapeHtml(s.facebook)}</div></div>` : ''}
-          ${s.nomor_rekening ? `<div class="about-info"><div class="about-info-label">Rekening Donasi</div><div class="about-info-value">${escapeHtml(s.nomor_rekening)}</div></div>` : ''}
+    <section class="bagian">
+      <div class="wrap dua-kolom">
+        <div>
+          <h2>${escapeHtml(s.nama_yayasan || 'Faza Foundation')}</h2>
+          <p class="teks-besar">${escapeHtml(s.tentang_kami || '')}</p>
         </div>
+        <figure class="foto-bingkai">
+          <img src="${IMG_URL}tentang-beras.jpg" width="1100" height="734" alt="Dua tangan menangkup beras hingga membentuk hati" />
+          <figcaption>Foto ilustrasi</figcaption>
+        </figure>
       </div>
-    </div>
+    </section>
+
+    ${s.visi || misi.length ? `
+      <section class="bagian bagian-putih">
+        <div class="wrap visi-misi">
+          ${s.visi ? `<div><h2>Visi</h2><p class="visi">${escapeHtml(s.visi)}</p></div>` : ''}
+          ${misi.length ? `<div><h2>Misi</h2><ol>${misi.map(m => `<li>${escapeHtml(m)}</li>`).join('')}</ol></div>` : ''}
+        </div>
+      </section>` : ''}
+
+    <section class="bagian">
+      <div class="wrap kontak">
+        <div>
+          <h2>Hubungi kami</h2>
+          <p>Punya pertanyaan tentang kegiatan atau laporan kami? Kirim pesan lewat WhatsApp.</p>
+          ${renderTombolKontak('btn btn-lg', 'Kirim Pesan')}
+        </div>
+        <dl>${daftarKontak().map(k => `<div><dt>${k[0]}</dt><dd>${escapeHtml(k[1])}</dd></div>`).join('')}</dl>
+      </div>
+    </section>
   `;
 }
 
@@ -1370,7 +1545,7 @@ function renderPengaturan() {
     { key: 'kontak_telp', label: 'Telepon Kontak', type: 'text' },
     { key: 'instagram', label: 'Instagram', type: 'text' },
     { key: 'facebook', label: 'Facebook', type: 'text' },
-    { key: 'nomor_rekening', label: 'Nomor Rekening Donasi', type: 'text' }
+    { key: 'nomor_rekening', label: 'Nomor Rekening Donasi (tidak ditampilkan di situs)', type: 'text' }
   ];
 
   return `
@@ -1480,6 +1655,7 @@ async function navTo(view) {
     }
   }
   render();
+  window.scrollTo(0, 0);
 }
 
 function attachEvents() {}
